@@ -40,6 +40,13 @@ The history before 2026-11-05 is in the `einvoice-si` repo's `log.md` (renamed f
 4. In each service: change the `tag` (or `rev`) in `[tool.uv.sources]`, `uv lock`, test, PR.
 
 ---
+## 2026-11-30 — Fake NRS: health check at /api/v1, as in the sandbox (Muhammad)
+
+- The sandbox now answers `GET /api` with 404; `GET /api/v1` answers 200 `Ok` (text, no key).
+  The fake does the same (the old `/api` is gone, as on NRS); the services' `/health/nrs`
+  calls `/api/v1`. Tests: 24 passed; pre-commit clean.
+- **To do:** redeploy the fake on Render; bump the pin in the SI and APP with the next change.
+
 ## 2026-11-19 — Fake NRS: delivery status in confirm, as in the sandbox (Muhammad)
 
 - Sandbox (2026-11-19, first transmit through our APP): `transmit/lookup/{irn}` answers each

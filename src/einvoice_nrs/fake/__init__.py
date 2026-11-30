@@ -27,7 +27,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, PlainTextResponse, Response
 from pydantic import BaseModel, Field
 
 from einvoice_nrs import __version__
@@ -150,14 +150,15 @@ def create_app(config: Config) -> FastAPI:
         is talking to a fake before sending test invoices (scripts/end_to_end.py does)."""
         return {"fake_nrs": True, "version": __version__}
 
-    @app.get("/api")
-    async def health() -> JSONResponse:
-        """NRS's health check (sandbox: 200 {"healthy": true}, no key needed). A failure for
-        operation "health" in the config makes it answer that status instead."""
+    @app.get("/api/v1")
+    async def health() -> Response:
+        """NRS's health check (sandbox: 200 "Ok" as text, no key needed; GET /api, the old
+        one, is 404 since Nov 2026). A failure for operation "health" in the config makes it
+        answer that status instead."""
         app.state.calls.append(("health", b""))
         if failed := failed_now("health", after=False):
             return failed
-        return JSONResponse({"healthy": True})
+        return PlainTextResponse("Ok")
 
     @app.get("/api/v1/entity/{business_id}")
     async def entity(business_id: str, request: Request) -> JSONResponse:

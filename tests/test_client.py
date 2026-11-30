@@ -271,14 +271,15 @@ def test_buyer_tin_lookup_and_health() -> None:
 
 
 def test_health_needs_no_key_and_can_fail() -> None:
-    async def get(fake: Any) -> httpx2.Response:
+    async def get(fake: Any, path: str = "/api/v1") -> httpx2.Response:
         async with httpx2.AsyncClient(
             transport=httpx2.ASGITransport(app=fake), base_url="http://fake-nrs"
         ) as http:
-            return await http.get("/api")
+            return await http.get(path)
 
     healthy = asyncio.run(get(create_app(Config())))
-    assert (healthy.status_code, healthy.json()) == (200, {"healthy": True})
+    assert (healthy.status_code, healthy.text) == (200, "Ok")
+    assert asyncio.run(get(create_app(Config()), "/api")).status_code == 404  # the old route
     down = asyncio.run(get(create_app(Config(failures=[Failure(operation="health", status=503)]))))
     assert down.status_code == 503
 
