@@ -83,7 +83,7 @@ Rules:
 
 ### 4.2 Endpoints (base: `{NRS_BASE_URL}/api/v1`)
 
-- `GET /api` — health
+- `GET /api/v1` — health (200 `Ok`, no key; `GET /api` answered 200 `{"healthy": true}` until Nov 2026, now 404)
 - `POST /utilities/authenticate` — email/password, returns entity_id
 - `GET /entity/{id}`; `GET /entity?size&page&sort_by&sort_direction_desc&reference`
 - `GET /invoice/resources/{invoice-types | payment-means | tax-categories | currencies | invoice-quantity-codes | hs-codes | services-codes | lgas | states | countries | vat-exemptions}` — no auth
